@@ -1,4 +1,3 @@
-
 package id.ac.upb.asetpinjam.model;
 
 /** Minggu 3: aset berupa laptop. Spesifikasi dan nomor inventaris tidak boleh kosong. */
@@ -35,5 +34,8 @@ public class Laptop extends Aset {
         return JenisAset.LAPTOP;
     }
 
-    // TODO minggu 4: override hitungDenda(int).
+    @Override
+    public long hitungDenda(int hariTerlambat) {
+        return super.hitungDenda(hariTerlambat) * 2;
+    }
 }

@@ -2,6 +2,7 @@
 package id.ac.upb.asetpinjam.model;
 
 import id.ac.upb.asetpinjam.kontrak.DapatDipinjam;
+import id.ac.upb.asetpinjam.config.Varian;
 
 /**
  * Aset yang dapat dipinjam.
@@ -74,8 +75,12 @@ public class Aset implements DapatDipinjam {
         throw new UnsupportedOperationException("TODO minggu 3");
     }
 
-    /** TODO minggu 4 */
+    /**     /** Menghitung denda keterlambatan peminjaman. */
     public long hitungDenda(int hariTerlambat) {
-        throw new UnsupportedOperationException("TODO minggu 4");
+        if (hariTerlambat < 0) {
+            throw new IllegalArgumentException("Hari terlambat tidak boleh negatif");
+        }
+
+        return (long) hariTerlambat * Varian.aktif().dendaPerHari;
     }
 }
