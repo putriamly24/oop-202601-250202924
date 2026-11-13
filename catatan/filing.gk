@@ -1,0 +1,57 @@
+ll iterasi · PY
+def cetak_matriks(image):
+    for baris in image:
+        print(baris)
+ 
+ 
+def flood_fill(image, x, y, warna_baru):
+    tinggi = len(image)
+    lebar = len(image[0])
+    warna_awal = image[y][x]
+ 
+    # Jika warna awal sama dengan warna baru, tidak perlu mengisi
+    if warna_awal == warna_baru:
+        return image
+ 
+    # Tampilkan kondisi awal
+    print(f"Awal (titik awal ({x},{y}))")
+    cetak_matriks(image)
+    print()
+ 
+    # 1. Inisialisasi: masukkan titik awal ke stack
+    stack = [(x, y)]
+    iterasi = 0
+ 
+    # 5. Ulangi sampai stack kosong
+    while stack:
+        # 2. Ambil piksel dari stack
+        px, py = stack.pop()
+ 
+        # Periksa batas gambar
+        if not (0 <= px < lebar and
+                0 <= py < tinggi):
+            continue
+ 
+        # Periksa warna: hanya warna awal yang diubah
+        if image[py][px] != warna_awal:
+            continue
+ 
+        # 3. Ubah warna menjadi warna baru
+        image[py][px] = warna_baru
+ 
+        # Tampilkan matriks pada setiap iterasi
+        iterasi += 1
+        print(f"Iterasi {iterasi} ({px},{py}) diisi {warna_baru}")
+        cetak_matriks(image)
+        print()
+ 
+        # 4. Tambah 4 tetangga (kanan, kiri, bawah, atas)
+        stack.extend([
+            (px + 1, py),
+            (px - 1, py),
+            (px, py + 1),
+            (px, py - 1)
+        ])
+ 
+    print(f"Hasil Akhir (selesai dalam {iterasi} iterasi)")
+    return image
