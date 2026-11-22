@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor Pengguna
+    participant J as JadwalPeminjaman
+    participant P as Peminjaman
+
+    Pengguna->>P: new Peminjaman(id, peminjam, aset, mulai, selesai)
+    P-->>Pengguna: peminjaman baru
+    Pengguna->>J: ajukan(baru)
+    J->>J: bentrok(baru)
+    alt Terjadi bentrok
+        J-->>Pengguna: throw PeminjamanBentrokException
+    else Tidak terjadi bentrok
+        J->>J: tambah(baru)
+        J-->>Pengguna: berhasil (void)
+    end
