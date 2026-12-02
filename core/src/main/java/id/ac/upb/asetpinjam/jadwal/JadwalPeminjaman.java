@@ -1,6 +1,11 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.model.JenisAset;
+import id.ac.upb.asetpinjam.model.Peminjam;
 import id.ac.upb.asetpinjam.model.Peminjaman;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -37,10 +42,14 @@ public class JadwalPeminjaman {
 
     /**
      * True jika baru bentrok dengan peminjaman yang sudah ada untuk aset yang sama.
-     * Rentang diperlakukan [mulai, selesai): jika selesai sama dengan mulai, TIDAK bentrok.
+     * Rentang [mulai, selesai): selesai sama dengan mulai TIDAK bentrok.
+     * Peminjaman DITOLAK atau DIBATALKAN tidak menempati jadwal.
      */
     public boolean bentrok(Peminjaman baru) {
         for (Peminjaman lama : daftar) {
+            if (!menempatiJadwal(lama)) {
+                continue;
+            }
             boolean asetSama = lama.getAset().getKode().equals(baru.getAset().getKode());
             boolean tumpangTindih = baru.getMulai().isBefore(lama.getSelesai())
                     && lama.getMulai().isBefore(baru.getSelesai());
@@ -73,11 +82,34 @@ public class JadwalPeminjaman {
     }
 
     /**
-     * TODO minggu 9: periksa lalu tambahkan.
-     * Bentrok: PeminjamanBentrokException. Peminjam sudah memegang {@link #kuotaLaptop()} laptop yang
-     * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
+     * Periksa lalu tambahkan. Semua pemeriksaan dilakukan SEBELUM tambah(),
+     * sehingga jika gagal jadwal tidak berubah.
+     * Bentrok: PeminjamanBentrokException. Kuota laptop habis: KuotaHabisException.
      */
     public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+        if (bentrok(baru)) {
+            throw new PeminjamanBentrokException(baru.getAset().getKode());
+        }
+        if (baru.getAset().getJenis() == JenisAset.LAPTOP
+                && laptopAktif(baru.getPeminjam()) >= kuotaLaptop()) {
+            throw new KuotaHabisException(baru.getPeminjam().id(), kuotaLaptop());
+        }
+        tambah(baru);
+    }
+
+    /** DITOLAK dan DIBATALKAN tidak lagi menempati jadwal. */
+    private boolean menempatiJadwal(Peminjaman p) {
+        return p.getStatus() != StatusPeminjaman.DITOLAK
+                && p.getStatus() != StatusPeminjaman.DIBATALKAN;
+    }
+
+    /** Jumlah laptop berstatus DISETUJUI atau DIPINJAM milik peminjam ini. DIAJUKAN tidak dihitung. */
+    private long laptopAktif(Peminjam peminjam) {
+        return daftar.stream()
+                .filter(p -> p.getPeminjam().id().equals(peminjam.id()))
+                .filter(p -> p.getAset().getJenis() == JenisAset.LAPTOP)
+                .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI
+                        || p.getStatus() == StatusPeminjaman.DIPINJAM)
+                .count();
     }
 }
